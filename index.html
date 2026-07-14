@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظامك الزكوي المعتمد</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;       
+            --primary-light: #2563eb; 
+            --accent: #d97706;        
+            --bg: #f8fafc;            
+            --white: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --success-bg: #f0fdf4;
+            --success-border: #16a34a;
+            --danger: #dc2626;
+            --warning-bg: #fefce8;
+            --warning-border: #ca8a04;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* 1. شاشة تسجيل الدخول */
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary), #0f172a);
+        }
+        .login-box {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 420px;
+        }
+        .login-box h1 { color: var(--primary); margin-bottom: 5px; font-size: 24px; }
+        .login-box p { color: var(--text-muted); font-size: 14px; margin-bottom: 25px; }
+        .login-box input {
+            width: 100%; padding: 14px; margin-bottom: 20px; border: 2px solid #e2e8f0;
+            border-radius: 8px; font-size: 16px; text-align: center; transition: 0.3s;
+        }
+        .login-box input:focus { border-color: var(--primary-light); outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+
+        /* 2. شاشة نبذة عن النظام */
+        #about-screen {
+            display: none; justify-content: center; align-items: center; min-height: 100vh;
+            background-color: var(--bg); padding: 20px; box-sizing: border-box;
+        }
+        .about-box {
+            background: var(--white); max-width: 700px; width: 100%; padding: 40px;
+            border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border-top: 6px solid var(--accent);
+        }
+        .basmalah { font-family: 'Times New Roman', serif; font-size: 24px; font-weight: bold; color: var(--primary); margin-bottom: 20px; text-align: center; }
+        .about-title { color: var(--accent); font-size: 22px; margin-bottom: 15px; font-weight: bold; text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;}
+        .about-section { margin-bottom: 20px; }
+        .about-section h3 { color: var(--primary); font-size: 18px; margin-bottom: 8px; margin-top: 0;}
+        .about-section p, .about-section ul { color: var(--text-dark); font-size: 15px; text-align: justify; margin: 0 0 10px 0; padding-right: 20px;}
+        .developer-credit { font-size: 17px; color: var(--primary); margin: 30px 0; font-weight: bold; text-align: center; background: #f1f5f9; padding: 15px; border-radius: 8px;}
+
+        /* 3. الشاشة الرئيسية للتطبيق */
+        #app-screen { display: none; }
+        header { background-color: var(--primary); color: var(--white); padding: 25px 20px; text-align: center; border-bottom: 5px solid var(--accent); }
+        header h1 { margin: 0; font-size: 28px; letter-spacing: 0.5px; }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 15px; }
+
+        /* التبويبات */
+        .tabs { display: flex; background: var(--white); margin: 20px 0; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .tab-btn { flex: 1; padding: 15px 10px; background: none; border: none; font-size: 16px; font-weight: bold; color: var(--text-muted); cursor: pointer; transition: 0.3s; border-bottom: 3px solid transparent; }
+        .tab-btn:hover { background: #f8fafc; color: var(--primary); }
+        .tab-btn.active { color: var(--primary); border-bottom: 3px solid var(--primary); background: #eff6ff; }
+        
+        .sub-tabs { display: flex; margin-bottom: 20px; gap: 10px;}
+        .sub-tab-btn { flex: 1; padding: 10px; background: #e2e8f0; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; color: var(--text-muted); }
+        .sub-tab-btn.active { background: var(--accent); color: var(--white); }
+
+        .tab-content, .sub-tab-content { display: none; background: var(--white); padding: 30px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 30px; }
+        .tab-content.active, .sub-tab-content.active { display: block; }
+
+        h2 { color: var(--primary); font-size: 20px; margin-top: 0; margin-bottom: 20px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+
+        /* النماذج والجداول */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        @media(max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+        .form-group { margin-bottom: 15px; }
+        .form-group.full-width { grid-column: span 2; }
+        @media(max-width: 600px) { .form-group.full-width { grid-column: span 1; } }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; color: var(--text-dark); }
+        .form-group input, .form-group select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 15px; background-color: #fbfbfe; }
+
+        .btn { background-color: var(--primary); color: var(--white); border: none; padding: 13px 25px; font-size: 16px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold; margin-top: 10px;}
+        .btn:hover { background-color: #152c69; }
+        .btn-add { background-color: var(--success-border); width: auto; padding: 6px 12px; font-size: 13px; margin-top: 0;}
+        .btn-del { background-color: var(--danger); width: auto; padding: 4px 8px; font-size: 12px; border-radius: 4px; border:none; color:white; cursor:pointer;}
+
+        /* جدول المركز المالي المتسلسل */
+        .dyn-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; background: white;}
+        .dyn-table th, .dyn-table td { border: 1px solid #cbd5e1; padding: 10px; text-align: right; font-size: 14px;}
+        .dyn-table th { background-color: #f1f5f9; color: var(--primary); }
+        .dyn-table input, .dyn-table select { width: 100%; border: none; background: transparent; font-size: 14px; padding: 4px; box-sizing: border-box;}
+        .dyn-table input:focus, .dyn-table select:focus { outline: none; border-bottom: 1px solid var(--primary); }
+        .section-header-row { background-color: #e2e8f0 !important; font-weight: bold; color: var(--primary);}
+
+        /* الإقرار الزكوي والنتائج */
+        .iqrar-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--white); border: 2px solid var(--primary); }
+        .iqrar-table th { background: var(--primary); color: var(--white); padding: 12px; text-align: center; font-size: 16px; }
+        .iqrar-table td { border: 1px solid #cbd5e1; padding: 10px; font-size: 14px; }
+        .iqrar-table .section-title { background: #f1f5f9; font-weight: bold; color: var(--primary); text-align: right; padding-right: 15px;}
+        .iqrar-table .total-row { background: #fef08a; font-weight: bold; color: var(--text-dark); }
+        .iqrar-table .final-row { background: var(--primary); color: var(--white); font-weight: bold; font-size: 16px;}
+        .iqrar-table .exclude-row { background: #fafafa; color: #71717a; font-style: italic;}
+
+        .result-box { margin-top: 25px; padding: 20px; background: var(--success-bg); border-right: 5px solid var(--success-border); border-radius: 8px; font-size: 15px; color: #14532d; }
+        .result-box h4 { margin: 0 0 10px 0; font-size: 18px; color: var(--success-border); }
+        .result-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #bbf7d0; }
+        
+        footer { text-align: center; padding: 25px; color: var(--text-muted); font-size: 15px; border-top: 1px solid #e2e8f0; margin-top: 40px; background: var(--white); font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <!-- 1. شاشة تسجيل الدخول -->
+    <div id="login-screen">
+        <div class="login-box">
+            <h1>نظامك الزكوي المعتمد</h1>
+            <p>بوابة الوصول الآمن للنظام المالي</p>
+            <input type="password" id="passwordInput" placeholder="أدخل كلمة المرور لدخول النظام">
+            <button class="btn" onclick="checkPassword()">تسجيل الدخول</button>
+            <p id="errorMsg" style="color: var(--danger); display: none; margin-top: 15px; font-weight: bold;">⚠️ كلمة المرور غير صحيحة!</p>
+        </div>
+    </div>
+
+    <!-- 2. واجهة نبذة عن النظام -->
+    <div id="about-screen">
+        <div class="about-box">
+            <div class="basmalah">بسم الله الرحمن الرحيم</div>
+            <div class="about-title">نبذة  عن النظام</div>
+            
+            <div class="about-section">
+                <p>أُعد هذا التطبيق الإلكتروني ليكون دليلاً برمجياً ومحاسبياً متكاملاً لااحتساب ومحاسبة الزكاة الشرعية بأعلى درجات الدقة والموثوقية، محاكياً الأنظمة المعتمدة في مصلحة الضرائب والهيئة العامة للزكاة.</p>
+            </div>
+
+            <div class="about-section">
+                <h3>📌 تعريف الزكاة</h3>
+                <p><strong>لغة:</strong> النماء والزيادة والطهارة.<br><strong>اصطلاحاً:</strong> حصة مقدرة من المال فرضها الله عز وجل للمستحقين، وهي فرع من فروع المحاسبة يختص بتحديد وتقويم الأموال وتوزيع حصيلتها.</p>
+            </div>
+
+            <div class="about-section">
+                <h3>📌 الأوعية الزكوية المدعومة في النظام</h3>
+                <ul>
+                    <li>زكاة عروض التجارة والنقود.</li>
+                    <li>زكاة الثروة الزراعية (الزروع والثمار).</li>
+                    <li>زكاة الثروة الحيوانية (الأنعام).</li>
+                </ul>
+            </div>
+
+            <div class="about-section">
+                <h3>📌 شروط وجوب الزكاة</h3>
+                <p>الملكية التامة للمال، بلوغ النصاب الشرعي، ومضي الحول (سنة قمرية كاملة) ويُستثنى من ذلك زكاة الزروع والثمار التي تؤدى عند الحصاد.</p>
+            </div>
+
+            <div class="about-section">
+                <h3>📌 مصارف الزكاة</h3>
+                <p>تُصرف للثمانية المذكورين في قوله تعالى: <em>(إنما الصدقات للفقراء والمساكين والعاملين عليها والمؤلفة قلوبهم وفي الرقاب والغارمين وفي سبيل الله وابن السبيل فريضة من الله والله عليم حكيم)</em>.</p>
+            </div>
+
+            <div class="developer-credit">إعداد وتطوير: م. أنس علي حميد الحزي</div>
+            <button class="btn" onclick="goToMainApp()">الدخول إلى لوحة التحكم الحسابية</button>
+        </div>
+    </div>
+
+    <!-- 3. واجهة النظام الرئيسية -->
+    <div id="app-screen">
+        <header>
+            <h1>نظامك الزكوي المعتمد</h1>
+        </header>
+
+        <div class="container">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab('trade')">عروض التجارة والنقود</button>
+                <button class="tab-btn" onclick="openTab('agri')">الثروة الزراعية</button>
+                <button class="tab-btn" onclick="openTab('live')">الثروة الحيوانية</button>
+            </div>
+
+            <!-- بوابة عروض التجارة -->
+            <div id="trade" class="tab-content active">
+                
+                <div class="form-group full-width" style="background:#eff6ff; padding:15px; border-radius:8px; border:1px solid #bfdbfe; margin-bottom: 20px;">
+                    <label style="color:var(--primary); font-weight: bold;">سعر جرام الذهب الخالص الحالي (لحساب النصاب التلقائي)</label>
+                    <input type="number" id="globalGoldPrice" value="25000">
+                </div>
+
+                <div class="sub-tabs">
+                    <button class="sub-tab-btn active" onclick="openSubTab('method1')">الطريقة 1: لا تمسك حسابات منتظمة</button>
+                    <button class="sub-tab-btn" onclick="openSubTab('method2')">الطريقة 2: تمسك حسابات (قائمة المركز المالي)</button>
+                </div>
+
+                <!-- الطريقة الأولى: صافي القيمة الحاضرة -->
+                <div id="method1" class="sub-tab-content active" style="border:none; padding:0;">
+                    <h2>طريقة صافي القيمة الحاضرة (للمنشآت التي لا تمسك دفاتر)</h2>
+                    <div class="form-grid">
+                        <div class="form-group"><label>صافي القيمة الحاضرة نهاية العام الحالي (الأصول - الالتزامات)</label><input type="number" id="m1NpvEnd" placeholder="أدخل القيمة نهاية العام..."></div>
+                        <div class="form-group"><label>صافي القيمة الحاضرة أول العام / العام الماضي</label><input type="number" id="m1NpvStart" placeholder="أدخل القيمة أول العام..."></div>
+                        <div class="form-group"><label>المسحوبات خلال العام</label><input type="number" id="m1Drawings" value="0"></div>
+                        <div class="form-group"><label>الإضافات إلى رأس المال خلال العام</label><input type="number" id="m1Additions" value="0"></div>
+                    </div>
+                    <button class="btn" onclick="calcMethod1()">تحليل واستخراج وعاء الزكاة وصافي الربح</button>
+                    <div id="m1Result" class="result-box" style="display: none;"></div>
+                </div>
+
+                <!-- الطريقة الثانية: مسك الدفاتر المنتظمة بالتسلسل المعياري -->
+                <div id="method2" class="sub-tab-content" style="border:none; padding:0;">
+                    <h2>قائمة المركز المالي والإقرار الزكوي (المنشآت المنتظمة)</h2>
+                    
+                    <div class="form-group full-width">
+                        <label>اسم المنشأة / الشركة</label>
+                        <input type="text" id="companyName" value="شركة أنس الحزي">
+                    </div>
+
+                    <!-- الجدول التسلسلي لقائمة المركز المالي -->
+                    <div style="background:#f8fafc; padding:15px; border-radius:8px; margin-bottom:20px; border:1px solid #e2e8f0;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <h3 style="margin:0; color:var(--primary);">📋 قائمة المركز المالي الافتراضية والتفاعلية</h3>
+                            <div>
+                                <button class="btn btn-add" onclick="addSequentialRow('assets')">➕ إضافة أصل</button>
+                                <button class="btn btn-add" style="background: var(--accent)" onclick="addSequentialRow('liabilities')">➕ إضافة التزام</button>
+                                <button class="btn btn-add" style="background: #6366f1" onclick="addSequentialRow('equity')">➕ إضافة حق ملكية</button>
+                            </div>
+                        </div>
+
+                        <table class="dyn-table" id="sequentialBsTable">
+                            <thead>
+                                <tr>
+                                    <th>البنـــــــــد المحاسبـــــــي</th>
+                                    <th style="width:25%">المبلغ</th>
+                                    <th style="width:30%">المعالجة والتحليل الزكوي المتوقع</th>
+                                    <th style="width:10%">إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bsTableBody">
+                                <!-- قسم الأصول -->
+                                <tr class="section-header-row"><td colspan="4">أولاً: الأصول (Assets)</td></tr>
+                                <tr data-type="assets"><td><input type="text" value="أصول ثابتة (بالصافي بعد الاستهلاك)"></td><td><input type="number" class="bs-val" value="6300000"></td><td><select class="bs-treatment"><option value="deduct">يخصم من الوعاء</option><option value="add">خاضع ويضاف</option><option value="exclude">يستبعد فعلياً</option></select></td><td></td></tr>
+                                <tr data-type="assets"><td><input type="text" value="مشروعات تحت التنفيذ"></td><td><input type="number" class="bs-val" value="0"></td><td><select class="bs-treatment"><option value="deduct">يخصم من الوعاء</option><option value="add">خاضع ويضاف</option><option value="exclude">يستبعد فعلياً</option></select></td><td></td></tr>
+                                <tr data-type="assets"><td><input type="text" value="أصول متداولة (مخزون، نقدية، مدينون)"></td><td><input type="number" class="bs-val" value="4650000"></td><td><select class="bs-treatment"><option value="exclude">يستبعد فعلياً</option><option value="add">خاضع ويضاف</option><option value="deduct">يخصم من الوعاء</option></select></td><td></td></tr>
+                                
+                                <!-- قسم الخصوم -->
+                                <tr class="section-header-row"><td colspan="4">ثانياً: الخصوم والالتزامات (Liabilities)</td></tr>
+                                <tr data-type="liabilities"><td><input type="text" value="التزامات طويلة الأجل (قروض)"></td><td><input type="number" class="bs-val" value="0"></td><td><select class="bs-treatment"><option value="add">خاضع ويضاف</option><option value="deduct">يخصم من الوعاء</option><option value="exclude">يستبعد فعلياً</option></select></td><td></td></tr>
+                                <tr data-type="liabilities"><td><input type="text" value="أوراق دفع لتمويل شراء أثاث ثابت"></td><td><input type="number" class="bs-val" value="150000"></td><td><select class="bs-treatment"><option value="add">خاضع ويضاف</option><option value="deduct">يخصم من الوعاء</option><option value="exclude">يستبعد فعلياً</option></select></td><td></td></tr>
+                                <tr data-type="liabilities"><td><input type="text" value="خصوم متداولة (دائنون تجاريون عادية)"></td><td><input type="number" class="bs-val" value="500000"></td><td><select class="bs-treatment"><option value="exclude">يستبعد فعلياً</option><option value="add">خاضع ويضاف</option><option value="deduct">يخصم من الوعاء</option></select></td><td></td></tr>
+
+                                <!-- قسم حقوق الملكية -->
+                                <tr class="section-header-row"><td colspan="4">ثالثاً: حقوق الملكية (Equity)</td></tr>
+                                <tr data-type="equity"><td><input type="text" value="رأس المال"></td><td><input type="number" class="bs-val" value="8000000"></td><td><select class="bs-treatment"><option value="add">خاضع ويضاف</option><option value="deduct">يخصم من الوعاء</option><option value="exclude">يستبعد فعلياً</option></select></td><td></td></tr>
+                                <tr data-type="equity"><td><input type="text" value="الأرباح المرحلة من سنوات سابقة"></td><td><input type="number" class="bs-val" value="1500000"></td><td><select class="bs-treatment"><option value="add">خاضع ويضاف</option><option value="deduct">يخصم من الوعاء</option><option value="exclude">يستبعد فعلياً</option></select></td><td></td></tr>
+                                <tr data-type="equity"><td><input type="text" value="صافي أرباح العام قبل الضرائب والزكاة"></td><td><input type="number" class="bs-val" value="1300000"></td><td><select class="bs-treatment"><option value="add">خاضع ويضاف</option><option value="deduct">يخصم من الوعاء</option><option value="exclude">يستبعد فعلياً</option></select></td><td></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <button class="btn" onclick="generateSequentialIqrar()">إصدار وتحليل الإقرار الزكوي المعياري</button>
+                    <div id="iqrarResult" style="display:none; margin-top:20px;"></div>
+                </div>
+            </div>
+
+            <!-- بوابة الثروة الزراعية -->
+            <div id="agri" class="tab-content">
+                <h2>محاسبة زكاة الثروة الزراعية (الزروع والثمار)</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>إجمالي قيمة أو وزن المحصول</label>
+                        <input type="number" id="cropValue" placeholder="أدخل إجمالي القيمة أو الوزن...">
+                    </div>
+                    <div class="form-group">
+                        <label>طريقة ونوع الري</label>
+                        <select id="irrigationType">
+                            <option value="10">بدون كلفة أو آلة (مطر، عيون، جبل) - النسبة 10%</option>
+                            <option value="5">بكلفة وآلات ري - النسبة 5%</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" onclick="calcAgri()">احتساب زكاة المحصول</button>
+                <div id="agriResult" class="result-box" style="display: none;"></div>
+            </div>
+
+            <!-- بوابة الثروة الحيوانية -->
+            <div id="live" class="tab-content">
+                <h2>محاسبة زكاة الثروة الحيوانية (الأنعام السائمة)</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>نوع الأنعام</label>
+                        <select id="animalType">
+                            <option value="camel">1. الإبل</option>
+                            <option value="cow">2. البقر (وتشمل الجاموس)</option>
+                            <option value="sheep">3. الأغنام (الضأن والماعز)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>إجمالي العدد المملوك (عدد الرؤوس)</label>
+                        <input type="number" id="animalCount" placeholder="أدخل عدد الرؤوس...">
+                    </div>
+                </div>
+                <button class="btn" onclick="calcLive()">تطبيق الشرائح والأنصبة الشرعية المعطاة</button>
+                <div id="liveResult" class="result-box" style="display: none;"></div>
+            </div>
+        </div>
+
+        <footer>
+            جميع الحقوق محفوظة 2026م<br>
+            إعداد وتطوير م.أنس علي حميد الحزي
+        </footer>
+    </div>
+
+    <script>
+        // نظام الشاشات والولوج الآمن الآلي
+        function checkPassword() {
+            var pass = document.getElementById('passwordInput').value;
+            if(pass === "778340774") {
+                document.getElementById('login-screen').style.display = "none";
+                document.getElementById('about-screen').style.display = "flex";
+            } else {
+                document.getElementById('errorMsg').style.display = "block";
+            }
+        }
+        function goToMainApp() {
+            document.getElementById('about-screen').style.display = "none";
+            document.getElementById('app-screen').style.display = "block";
+        }
+
+        function openTab(tabId) {
+            var contents = document.getElementsByClassName('tab-content');
+            for(var i=0; i<contents.length; i++) contents[i].classList.remove('active');
+            var btns = document.getElementsByClassName('tab-btn');
+            for(var i=0; i<btns.length; i++) btns[i].classList.remove('active');
+            document.getElementById(tabId).classList.add('active');
+            if (event) event.currentTarget.classList.add('active');
+        }
+        function openSubTab(subTabId) {
+            var contents = document.getElementsByClassName('sub-tab-content');
+            for(var i=0; i<contents.length; i++) contents[i].classList.remove('active');
+            var btns = document.getElementsByClassName('sub-tab-btn');
+            for(var i=0; i<btns.length; i++) btns[i].classList.remove('active');
+            document.getElementById(subTabId).classList.add('active');
+            if (event) event.currentTarget.classList.add('active');
+        }
+
+        // --- عروض التجارة: الطريقة 1 (صافي القيمة الحاضرة المحدثة) ---
+        function calcMethod1() {
+            let npvEnd = parseFloat(document.getElementById('m1NpvEnd').value) || 0;
+            let npvStart = parseFloat(document.getElementById('m1NpvStart').value) || 0;
+            let draw = parseFloat(document.getElementById('m1Drawings').value) || 0;
+            let add = parseFloat(document.getElementById('m1Additions').value) || 0;
+            let gold = parseFloat(document.getElementById('globalGoldPrice').value) || 0;
+
+            let netProfit = npvEnd - npvStart + draw - add; 
+            let nisab = 85 * gold;
+            
+            let res = document.getElementById('m1Result');
+            res.style.display = "block";
+
+            let html = "<h4>📊 نتائج تحليل القيمة الحاضرة المحدثة</h4>";
+            html += "<div class='result-row'><span>وعاء الزكاة (صافي القيمة الحاضرة نهاية العام):</span><span>" + npvEnd.toLocaleString() + " ريال</span></div>";
+            html += "<div class='result-row'><span>صافي ربح أو خسارة العام المستخرجة آلياً:</span><span style='font-weight:bold; color:"+(netProfit>=0?"green":"red")+"'>" + netProfit.toLocaleString() + " ريال</span></div>";
+            html += "<div class='result-row'><span>حد النصاب الشرعي المقدر (85 جم ذهب):</span><span>" + nisab.toLocaleString() + " ريال</span></div>";
+            
+            if(npvEnd >= nisab) {
+                let zakat = npvEnd * 0.025;
+                html += "<div class='result-row' style='font-weight:bold; font-size:16px; color:var(--primary); padding-top:10px;'><span>الزكاة المستحقة واجبة السداد (2.5%):</span><span>" + zakat.toLocaleString() + " ريال</span></div>";
+            } else {
+                html += "<div class='result-row' style='font-weight:bold; color:var(--danger);'><span>حالة الوعاء:</span><span>الوعاء أقل من النصاب الشرعي، لا توجد زكاة مستحقة.</span></div>";
+            }
+            res.innerHTML = html;
+        }
+
+        // --- عروض التجارة: الطريقة 2 (قائمة مركز مالي متسلسلة وإقرار مفصل للتحليل الزكوي) ---
+        function addSequentialRow(type) {
+            let tbody = document.getElementById('bsTableBody');
+            let row = document.createElement('tr');
+            row.setAttribute('data-type', type);
+            
+            let optAdd = type === 'assets' ? '' : 'selected';
+            let optDeduct = type === 'assets' ? 'selected' : '';
+
+            row.innerHTML = '<td><input type="text" placeholder="اكتب اسم البند المخصص..."></td>' +
+                            '<td><input type="number" class="bs-val" value="0"></td>' +
+                            '<td><select class="bs-treatment">' +
+                            '<option value="add" ' + optAdd + '>خاضع ويضاف</option>' +
+                            '<option value="deduct" ' + optDeduct + '>يخصم من الوعاء</option>' +
+                            '<option value="exclude">يستبعد فعلياً</option>' +
+                            '</select></td>' +
+                            '<td><button class="btn-del" onclick="this.parentElement.parentElement.remove()">حذف</button></td>';
+            
+            let targetRow = null;
+            let rows = tbody.getElementsByTagName('tr');
+            for(let i=rows.length-1; i>=0; i--) {
+                if(rows[i].getAttribute('data-type') === type || (type === 'equity' && i === rows.length-1)) {
+                    targetRow = rows[i];
+                    break;
+                }
+            }
+            if(targetRow && targetRow.nextSibling) {
+                tbody.insertBefore(row, targetRow.nextSibling);
+            } else {
+                tbody.appendChild(row);
+            }
+        }
+
+        function generateSequentialIqrar() {
+            let compName = document.getElementById('companyName').value;
+            let gold = parseFloat(document.getElementById('globalGoldPrice').value) || 0;
+            let nisab = 85 * gold;
+
+            let tbody = document.getElementById('bsTableBody');
+            let rows = tbody.getElementsByTagName('tr');
+
+            let totalAdded = 0;
+            let totalDeducted = 0;
+            let addedHTML = "";
+            let deductedHTML = "";
+            let excludedHTML = "";
+
+            for(let i=0; i<rows.length; i++) {
+                if(rows[i].classList.contains('section-header-row')) continue;
+                
+                let inputs = rows[i].getElementsByTagName('input');
+                if(inputs.length < 2) continue;
+                
+                let name = inputs[0].value;
+                let val = parseFloat(inputs[1].value) || 0;
+                let treatment = rows[i].getElementsByTagName('select')[0].value;
+
+                if(name.trim() === "" && val === 0) continue;
+
+                if(treatment === 'add') {
+                    totalAdded += val;
+                    addedHTML += "<tr><td>" + name + "</td><td>" + val.toLocaleString() + " ريال</td></tr>";
+                } else if(treatment === 'deduct') {
+                    totalDeducted += val;
+                    deductedHTML += "<tr><td>" + name + "</td><td>" + val.toLocaleString() + " ريال</td></tr>";
+                } else if(treatment === 'exclude') {
+                    excludedHTML += "<tr class='exclude-row'><td>" + name + "</td><td>" + val.toLocaleString() + " ريال</td><td>لا تؤثر على مصادر الأموال طويلة الأجل تمشياً مع فقه الوعاء</td></tr>";
+                }
+            }
+
+            let zakatBase = totalAdded - totalDeducted;
+            let res = document.getElementById('iqrarResult');
+            res.style.display = "block";
+
+            let html = "<div style='text-align:center; margin-bottom:15px; border-top: 2px dashed var(--primary); padding-top:20px;'>";
+            html += "<h3>📋 كشف الإقرار الزكوي والتحليل الفقهي للمنشأة</h3>";
+            html += "<p style='font-weight:bold; color:var(--accent);'>المنشأة: " + compName + " (عام ٢٠٢٦م)</p></div>";
+
+            html += "<table class='iqrar-table'>";
+            html += "<tr><th>البيـــــــــــــــــــــــــــــــــــــــــان المحاسبـــــــي الزكــــــوي</th><th>المبلـــــغ</th></tr>";
+
+            // المضافات
+            html += "<tr><td colspan='2' class='section-title'>🟢 أولاً: البنود التي تخضع وتُضاف لوعاء الزكاة (مصادر التمويل طويلة الأجل وحقوق الملكية)</td></tr>";
+            html += addedHTML || "<tr><td colspan='2' style='text-align:center; color:gray;'>لا توجد بنود مضافة</td></tr>";
+            html += "<tr class='total-row'><td>إجمالي البنود الخاضعة والمضافة (1)</td><td>" + totalAdded.toLocaleString() + " ريال</td></tr>";
+
+            // المخصومات
+            html += "<tr><td colspan='2' class='section-title'>🔴 ثانياً: البنود التي تُخصم من الوعاء (الأصول الثابتة والاستخدامات غير الزكوية)</td></tr>";
+            html += deductedHTML || "<tr><td colspan='2' style='text-align:center; color:gray;'>لا توجد بنود مخصومة</td></tr>";
+            html += "<tr class='total-row'><td>إجمالي البنود المخصومة الاستثمارية (2)</td><td>" + totalDeducted.toLocaleString() + " ريال</td></tr>";
+
+            // النتيجة والوعاء
+            html += "<tr class='final-row' style='background:#f1f5f9; color:var(--primary);'><td>⚖️ وعاء الزكاة الصافي المستهدف (1 - 2)</td><td>" + zakatBase.toLocaleString() + " ريال</td></tr>";
+            html += "<tr><td>النصاب الشرعي المعتمد (85 جرام ذهب)</td><td>" + nisab.toLocaleString() + " ريال</td></tr>";
+
+            if(zakatBase >= nisab) {
+                let zakat = zakatBase * 0.025;
+                html += "<tr class='final-row'><td>💵 مقدار الزكاة الشرعية المستحقة واجبة السداد (2.5%)</td><td>" + zakat.toLocaleString() + " ريال</td></tr>";
+            } else {
+                html += "<tr class='final-row' style='background:var(--danger);'><td>💵 مقدار الزكاة الشرعية المستحقة</td><td>الوعاء لم يبلغ النصاب الشرعي</td></tr>";
+            }
+            html += "</table>";
+
+            // جدول البنود المستبعدة فعلياً
+            if(excludedHTML !== "") {
+                html += "<h4 style='margin-top:25px; color:var(--text-muted);'>🔍 ثالثاً: بنود تابعة للقائمة تم استبعادها فعلياً (خارج حسابات الوعاء المستثمر):</h4>";
+                html += "<table class='iqrar-table' style='border: 1px solid #cbd5e1;'>";
+                html += "<tr style='background:#f8fafc; color:var(--text-dark);'><th>البند المستبعد</th><th>المبلغ</th><th>السبب والتعليل المحاسبي الفني</th></tr>";
+                html += excludedHTML;
+                html += "</table>";
+            }
+
+            res.innerHTML = html;
+        }
+
+        // --- احتساب الثروة الزراعية ---
+        function calcAgri() {
+            var value = parseFloat(document.getElementById('cropValue').value) || 0;
+            var rate = parseFloat(document.getElementById('irrigationType').value);
+            var zakat = value * (rate / 100);
+            var resultBox = document.getElementById('agriResult');
+            resultBox.style.display = "block";
+            resultBox.innerHTML = "<h4>🌾 التقرير المحاسبي الفقهي لزكاة الزروع والثماء</h4>" +
+                "<div class='result-row'><span>إجمالي المحصول أو القيمة المدخلة:</span><span>" + value.toLocaleString() + "</span></div>" +
+                "<div class='result-row'><span>نسبة الاستحقاق الفقهية المطبقة حسب الري:</span><span>" + rate + "%</span></div>" +
+                "<div class='result-row' style='font-weight:bold; color:var(--primary);'><span>الزكاة والقدر الواجب إخراجه فوراً:</span><span>" + zakat.toLocaleString() + "</span></div>";
+        }
+
+        // --- احتساب أنصبة الثروة الحيوانية ---
+        function calcLive() {
+            var type = document.getElementById('animalType').value;
+            var count = parseInt(document.getElementById('animalCount').value) || 0;
+            var resultBox = document.getElementById('liveResult');
+            resultBox.style.display = "block";
+            var resultHTML = "<h4>🐫 تقرير وتفصيل زكاة الأنعام السائمة الشرعي</h4>";
+
+            if(type === 'camel') {
+                resultHTML += "<div class='result-row'><span>الصنف:</span><span>الإبل (النصاب يبدأ من 5 رؤوس وما دون ذلك لا زكاة فيه)</span></div>";
+                if(count < 5) resultHTML += "<div class='result-row' style='color:var(--danger); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>لا زكاة فيه (لم يبلغ النصاب الشرعي).</span></div>";
+                else if(count >= 5 && count <= 9) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>شاة واحدة</span></div>";
+                else if(count >= 10 && count <= 14) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>شاتان</span></div>";
+                else if(count >= 15 && count <= 19) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>ثلاث شياه</span></div>";
+                else if(count >= 20 && count <= 24) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>أربع شياه</span></div>";
+                else if(count >= 25 && count <= 35) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>ابنة مخاض (أنثى الإبل التي أتمت السنة)</span></div>";
+                else if(count >= 36 && count <= 45) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>ابنة لبون (أنثى الإبل التي أتمت السنتين)</span></div>";
+                else resultHTML += "<div class='result-row'><span>ملاحظة:</span><span>العدد تجاوز 45 رأساً، تطبق الشرائح الفقهية الكبرى اللاحقة.</span></div>";
+            } 
+            else if (type === 'cow') {
+                resultHTML += "<div class='result-row'><span>الصنف:</span><span>البقر وتشمل الجاموس (النصاب يبدأ من 30 رأساً)</span></div>";
+                if(count < 30) resultHTML += "<div class='result-row' style='color:var(--danger); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>لا زكاة فيه (دون النصاب).</span></div>";
+                else if(count >= 30 && count <= 39) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>\"تبيع\" أو \"تبيعة\" (عجل أو عجلة أتم سنة)</span></div>";
+                else if(count >= 40 && count <= 59) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>\"مُسنة\" (بقرة أتمت سنتين)</span></div>";
+                else resultHTML += "<div class='result-row'><span>القاعدة عند الزيادة:</span><span>في كل 30 رأساً تبيع أو تبيعة، وفي كل 40 رأساً مسنة.</span></div>";
+            }
+            else if (type === 'sheep') {
+                resultHTML += "<div class='result-row'><span>الصنف:</span><span>الأغنام الضأن والماعز (لا تجب الزكاة فيما دون 40 رأساً)</span></div>";
+                if(count < 40) resultHTML += "<div class='result-row' style='color:var(--danger); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>لا زكاة فيه (دون النصاب).</span></div>";
+                else if(count >= 40 && count <= 120) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>شاة واحدة</span></div>";
+                else if(count >= 121 && count <= 200) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>شاتان</span></div>";
+                else if(count >= 201 && count <= 300) resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>ثلاث شياه</span></div>";
+                else {
+                    let totalSheepZakat = Math.floor(count / 100);
+                    resultHTML += "<div class='result-row' style='color:var(--primary); font-weight:bold;'><span>المقدار الواجب شرعاً:</span><span>ما زاد عن 300 ففي كل 100 رأس شاة واحدة (" + totalSheepZakat + " شياه إجمالاً).</span></div>";
+                }
+            }
+            resultBox.innerHTML = resultHTML;
+        }
+    </script>
+</body>
+</html>
